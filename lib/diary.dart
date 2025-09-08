@@ -11,17 +11,20 @@ class _DiaryState extends State<Diary> {
   final List<Map<String, String>> notes = [
     {
       'date': '07/01/25',
-      'content': 'Today was my first day back at school. I felt nervous but excited. I woke up early, got dressed, and made sure everything was ready...',
+      'content':
+      'Today was my first day back at school. I felt nervous but excited. I woke up early, got dressed, and made sure everything was ready...',
       'color': '#F1FFB9'
     },
     {
       'date': '06/30/25',
-      'content': 'Today I spent most of my time in the kitchen. I cooked adobo for lunch — the smell of garlic and vinegar made the house feel warm...',
+      'content':
+      'Today I spent most of my time in the kitchen. I cooked adobo for lunch — the smell of garlic and vinegar made the house feel warm...',
       'color': '#FFE2B4'
     },
     {
       'date': '06/20/25',
-      'content': 'I spent my afternoon baking cookies today. The kitchen smelled like butter and chocolate — so comforting. I tried a new recipe...',
+      'content':
+      'I spent my afternoon baking cookies today. The kitchen smelled like butter and chocolate — so comforting. I tried a new recipe...',
       'color': '#B9DBFF'
     },
   ];
@@ -67,19 +70,20 @@ class _DiaryState extends State<Diary> {
     );
   }
 
+  /// Add Note Tile
   Widget _addNoteTile(BuildContext context) {
     return GestureDetector(
       onTap: () async {
         final newNote = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => NoteEditor(),
+            builder: (_) => const NoteEditor(),
           ),
         );
 
         if (newNote != null) {
           setState(() {
-            notes.add(newNote);
+            notes.insert(0, newNote); // 👈 New notes appear on top
           });
         }
       },
@@ -95,6 +99,7 @@ class _DiaryState extends State<Diary> {
     );
   }
 
+  /// Note Tile
   Widget _noteTile(BuildContext context, Map<String, String> note) {
     return GestureDetector(
       onTap: () async {
@@ -106,10 +111,18 @@ class _DiaryState extends State<Diary> {
         );
 
         if (updatedNote != null) {
-          setState(() {
-            final index = notes.indexOf(note);
-            notes[index] = updatedNote;
-          });
+          if (updatedNote == 'delete') {
+            // Delete note
+            setState(() {
+              notes.remove(note);
+            });
+          } else {
+            // Update note
+            setState(() {
+              final index = notes.indexOf(note);
+              notes[index] = updatedNote;
+            });
+          }
         }
       },
       child: Container(
@@ -122,8 +135,8 @@ class _DiaryState extends State<Diary> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(note['date']!,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 14)),
+                style:
+                const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             const SizedBox(height: 8),
             Expanded(
               child: Text(
@@ -175,6 +188,13 @@ class _NoteEditorState extends State<NoteEditor> {
       appBar: AppBar(
         title: Text(widget.note == null ? 'New Note' : 'Edit Note'),
         actions: [
+          if (widget.note != null)
+            IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: () {
+                Navigator.pop(context, 'delete'); // Delete action
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.save),
             onPressed: () {
@@ -184,7 +204,7 @@ class _NoteEditorState extends State<NoteEditor> {
                 'color': _noteColor,
               });
             },
-          )
+          ),
         ],
       ),
       body: Center(
@@ -250,8 +270,9 @@ class _NoteEditorState extends State<NoteEditor> {
           color: Color(_hexToColor(hexColor)),
           shape: BoxShape.circle,
           border: Border.all(
-              color: _noteColor == hexColor ? Colors.black : Colors.transparent,
-              width: 2),
+            color: _noteColor == hexColor ? Colors.black : Colors.transparent,
+            width: 2,
+          ),
         ),
       ),
     );

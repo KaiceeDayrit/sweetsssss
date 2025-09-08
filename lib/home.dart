@@ -94,8 +94,9 @@ class _HomeState extends State<Home> {
       backgroundColor: const Color(0xFFF4F3FB),
       body: pages[selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: const Color(0xFFFFE2B4), // 🔥 Background color added
         currentIndex: selectedIndex,
-        selectedItemColor: const Color(0xFFFFD89C),
+        selectedItemColor: const Color(0xFFFFE2B4),
         unselectedItemColor: Colors.grey,
         showSelectedLabels: false,
         showUnselectedLabels: false,
